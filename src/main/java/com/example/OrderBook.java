@@ -150,4 +150,36 @@ public class OrderBook {
             System.out.println("Price: " + entry.getKey() + " | Orders: " + entry.getValue().size());
         }
     }
+
+    public List<Trade> getAllTrades() {
+        return new ArrayList<>(trades);
+    }
+
+    public long getTotalBidQuantity() {
+        long total = 0;
+        for (LinkedList<Order> level : bids.values()) {
+            for (Order o : level) {
+                total += o.getQuantity();
+            }
+        }
+        return total;
+    }
+
+    public long getTotalAskQuantity() {
+        long total = 0;
+        for (LinkedList<Order> level : asks.values()) {
+            for (Order o : level) {
+                total += o.getQuantity();
+            }
+        }
+        return total;
+    }
+
+    public Long getBestBid() {
+        return bids.isEmpty() ? null : bids.firstKey();
+    }
+
+    public Long getBestAsk() {
+        return asks.isEmpty() ? null : asks.firstKey();
+    }
 }
