@@ -11,7 +11,7 @@ public class MatchingEngineStressTest {
     @Test
     void concurrentOrderSubmissionPreservesInvariants() throws InterruptedException {
         OrderBook book = new OrderBook(null); // no logger needed for this test
-        MatchingEngine engine = new MatchingEngine(book);
+        MatchingEngine engine = new MatchingEngine(book, null);
         Thread engineThread = new Thread(engine);
         engineThread.start();
 

@@ -8,17 +8,19 @@ public class MatchingEngine implements Runnable {
     private final BlockingQueue<EngineCommand> incomingCommands = new LinkedBlockingQueue<>();
     private final OrderBook orderBook;
     private volatile boolean running = true;
+    private final LatencyRecorder latencyRecorder;
 
-    public MatchingEngine(OrderBook orderBook) {
+    public MatchingEngine(OrderBook orderBook, LatencyRecorder latencyRecorder) {
         this.orderBook = orderBook;
+        this.latencyRecorder = latencyRecorder;
     }
 
     public void submitOrder(Order order) {
-        incomingCommands.offer(EngineCommand.newOrder(order));
+        incomingCommands.offer(EngineCommand.newOrder(order, System.nanoTime()));
     }
 
     public void submitCancel(long orderId) {
-        incomingCommands.offer(EngineCommand.cancel(orderId));
+        incomingCommands.offer(EngineCommand.cancel(orderId, System.nanoTime()));
     }
 
     @Override
@@ -30,6 +32,10 @@ public class MatchingEngine implements Runnable {
                     orderBook.addOrder(command.getOrder());
                 } else {
                     orderBook.cancelOrder(command.getCancelOrderId());
+                }
+                long latency = System.nanoTime() - command.getSubmittedAtNanos();
+                if (latencyRecorder != null) {
+                    latencyRecorder.record(latency);
                 }
             } else {
                 try {
